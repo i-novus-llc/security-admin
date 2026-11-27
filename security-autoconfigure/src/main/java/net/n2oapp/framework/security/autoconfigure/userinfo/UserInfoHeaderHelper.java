@@ -11,7 +11,6 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
 import static org.springframework.http.HttpHeaders.writableHttpHeaders;
 
 public class UserInfoHeaderHelper {
@@ -24,7 +23,7 @@ public class UserInfoHeaderHelper {
 
     public void addUserInfoHeader(Object headers, PrincipalToJsonAbstractMapper principalMapper) {
         Boolean userInfo = UserInfoStateHolder.get();
-        if ((isNull(userInfo) && userinfoSendByDefault) || (nonNull(userInfo) && userInfo)) {
+        if ((isNull(userInfo) && userinfoSendByDefault) || Boolean.TRUE.equals(userInfo)) {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             if (isNull(authentication))
                 return;
