@@ -62,8 +62,7 @@ public class SsoKeycloakConfiguration {
     }
 
     @Bean
-    @Qualifier("keycloakRestClient")
-    public RestClient restClient(OAuth2AuthorizedClientManager authorizedClientManager, AdminSsoKeycloakProperties properties) {
+    public RestClient keycloakRestClient(OAuth2AuthorizedClientManager authorizedClientManager, AdminSsoKeycloakProperties properties) {
         OAuth2ClientHttpRequestInterceptor requestInterceptor =
                 new OAuth2ClientHttpRequestInterceptor(authorizedClientManager);
         requestInterceptor.setClientRegistrationIdResolver(request -> properties.getAdminClientId());
