@@ -64,7 +64,7 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public void delete(String code) {
-        PermissionEntity permissionEntity = permissionRepository.findById(code).get();
+        PermissionEntity permissionEntity = permissionRepository.findById(code).orElseThrow(NotFoundException::new);
         checkRolesWithSuchPermission(permissionEntity);
         if (permissionEntity.getHasChildren())
             throw new UserException("exception.permissionHasChildren");
@@ -104,7 +104,10 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public List<Permission> getAllByParentCode(String parentCode) {
-        return permissionRepository.findByParentPermission(new PermissionEntity(parentCode)).stream().map(p -> model(p, false)).collect(Collectors.toList());
+        return permissionRepository.findByParentPermission(new PermissionEntity(parentCode))
+                .stream()
+                .map(p -> model(p, false))
+                .toList();
     }
 
     private Page<Permission> addPermissionFromSystem(Page<PermissionEntity> permissionEntityPage) {
@@ -126,7 +129,10 @@ public class PermissionServiceImpl implements PermissionService {
                 }
             }
         }
-        modelPermissions.addAll(permissions.stream().map(p -> model(p, false)).collect(Collectors.toList()));
+        modelPermissions.addAll(permissions.stream()
+                .map(p -> model(p, false))
+                .toList()
+        );
         return new PageImpl<>(modelPermissions);
     }
 
@@ -144,7 +150,10 @@ public class PermissionServiceImpl implements PermissionService {
             }
         }
         permissions.removeAll(forRemove);
-        return new PageImpl<>(permissions.stream().map(p -> model(p, false)).collect(Collectors.toList()));
+        return new PageImpl<>(permissions.stream()
+                .map(p -> model(p, false))
+                .toList()
+        );
     }
 
     private PermissionEntity entity(Permission model) {
@@ -218,7 +227,9 @@ public class PermissionServiceImpl implements PermissionService {
             if (permission.getCode().equals(permission.getParent().getCode()))
                 throw new UserException("exception.selfParent");
 
-            PermissionEntity parentPermission = permissionRepository.findById(permission.getParent().getCode()).get();
+            PermissionEntity parentPermission = permissionRepository
+                    .findById(permission.getParent().getCode())
+                    .orElseThrow(NotFoundException::new);
             while (parentPermission != null) {
                 if (permission.getCode().equals(parentPermission.getCode()))
                     throw new UserException("exception.cyclicParent");
