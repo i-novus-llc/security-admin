@@ -64,7 +64,7 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public void delete(String code) {
-        PermissionEntity permissionEntity = permissionRepository.findById(code).orElseThrow();
+        PermissionEntity permissionEntity = permissionRepository.findById(code).orElseThrow(NotFoundException::new);
         checkRolesWithSuchPermission(permissionEntity);
         if (permissionEntity.getHasChildren())
             throw new UserException("exception.permissionHasChildren");
@@ -227,7 +227,9 @@ public class PermissionServiceImpl implements PermissionService {
             if (permission.getCode().equals(permission.getParent().getCode()))
                 throw new UserException("exception.selfParent");
 
-            PermissionEntity parentPermission = permissionRepository.findById(permission.getParent().getCode()).orElseThrow();
+            PermissionEntity parentPermission = permissionRepository
+                    .findById(permission.getParent().getCode())
+                    .orElseThrow(NotFoundException::new);
             while (parentPermission != null) {
                 if (permission.getCode().equals(parentPermission.getCode()))
                     throw new UserException("exception.cyclicParent");
