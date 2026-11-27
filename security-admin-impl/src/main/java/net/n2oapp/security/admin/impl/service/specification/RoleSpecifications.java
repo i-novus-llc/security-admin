@@ -54,8 +54,10 @@ public class RoleSpecifications implements Specification<RoleEntity> {
         } else if (Boolean.TRUE.equals(criteria.getForForm())) {
             predicate = builder.and(predicate, builder.isNull(root.get(RoleEntity_.USER_LEVEL)));
         }
+        return filterByOrgRoles(root, builder, predicate);
+    }
 
-
+    private Predicate filterByOrgRoles(Root<RoleEntity> root, CriteriaBuilder builder, Predicate predicate) {
         if (nonNull(criteria.getOrgRoles()) && Boolean.TRUE.equals(criteria.getFilterByOrgRoles())) {
             if (criteria.getOrgRoles().isEmpty())
                 return builder.disjunction();
